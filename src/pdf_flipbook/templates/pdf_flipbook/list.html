@@ -1,0 +1,72 @@
+{% extends "pdf_flipbook/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<section class="pfb-card">
+  <h1>{% translate "New flipbook" %}</h1>
+  <p class="pfb-muted">{% blocktranslate %}Upload a PDF and it is converted into an HTML page-flipping publication you can open, embed or download as a ZIP.{% endblocktranslate %}</p>
+
+  <form method="post" enctype="multipart/form-data" class="pfb-upload" id="uploadForm" novalidate>
+    {% csrf_token %}
+    <label class="pfb-drop" id="dropZone">
+      <input type="file" name="pdf" id="id_pdf" accept="application/pdf,.pdf" required>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong id="dropLabel">{% translate "Drop a PDF here or click to choose" %}</strong>
+      <span class="pfb-muted">{% blocktranslate %}PDF up to {{ max_mb }} MB{% endblocktranslate %}</span>
+    </label>
+    {% if form.pdf.errors %}<div class="pfb-error">{{ form.pdf.errors|join:" " }}</div>{% endif %}
+
+    <div class="pfb-row">
+      <div class="pfb-field">
+        <label for="id_title">{% translate "Title" %}</label>
+        <input type="text" name="title" id="id_title" maxlength="255" value="{{ form.title.value|default_if_none:'' }}" placeholder="{% translate 'Leave empty to use the file name' %}">
+      </div>
+      <button type="submit" class="pfb-btn pfb-btn-primary" id="uploadBtn">{% translate "Upload and convert" %}</button>
+    </div>
+    {% if form.non_field_errors %}<div class="pfb-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="pfb-error" id="uploadError" hidden></div>
+
+    <div class="pfb-progress" id="uploadProgress" hidden>
+      <div class="pfb-progress-bar"><span style="width:0%"></span></div>
+      <span class="pfb-progress-text">{% translate "Uploading…" %} <b>0%</b></span>
+    </div>
+  </form>
+</section>
+
+<section class="pfb-card">
+  <div class="pfb-list-head">
+    <h2>{% translate "Flipbooks" %}</h2>
+    <form method="get" class="pfb-search">
+      <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Search by title' %}" aria-label="{% translate 'Search by title' %}">
+    </form>
+  </div>
+
+  {% if flipbooks %}
+  <ul class="pfb-items">
+    {% for fb in flipbooks %}
+    <li class="pfb-item" data-status-url="{% if fb.is_running %}{% url 'pdf_flipbook:status' fb.pk %}{% endif %}">
+      <a class="pfb-cover" href="{{ fb.get_absolute_url }}">
+        {% if fb.cover_url %}<img loading="lazy" alt="" src="{{ fb.cover_url }}">{% else %}<span></span>{% endif %}
+      </a>
+      <div class="pfb-item-body">
+        <a class="pfb-item-title" href="{{ fb.get_absolute_url }}">{{ fb.title }}</a>
+        <div class="pfb-item-meta">
+          <span class="pfb-pill pfb-pill-{% if fb.is_stale %}failed{% else %}{{ fb.status }}{% endif %}" data-role="pill">
+            {% if fb.is_stale %}{% translate "Stopped" %}{% else %}{{ fb.get_status_display }}{% if fb.status == "processing" %} {{ fb.progress }}%{% endif %}{% endif %}
+          </span>
+          {% if fb.page_count %}<span>{% blocktranslate count n=fb.page_count %}{{ n }} page{% plural %}{{ n }} pages{% endblocktranslate %}</span>{% endif %}
+          <span>{{ fb.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+        </div>
+      </div>
+      <div class="pfb-item-actions">
+        {% if fb.viewer_url %}<a class="pfb-btn" href="{{ fb.viewer_url }}" target="_blank" rel="noopener">{% translate "Open" %}</a>{% endif %}
+        <a class="pfb-btn pfb-btn-ghost" href="{{ fb.get_absolute_url }}">{% translate "Details" %}</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="pfb-empty">{% if q %}{% translate "No flipbooks match your search." %}{% else %}{% translate "No flipbooks yet. Upload a PDF to create the first one." %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

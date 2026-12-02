@@ -1,0 +1,32 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% translate "Flipbooks" %}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'pdf_flipbook/ui.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="pfb">
+{% block header %}
+<header class="pfb-header">
+  <a class="pfb-brand" href="{% url 'pdf_flipbook:list' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>
+    {% translate "Flipbooks" %}
+  </a>
+  {% block header_extra %}{% endblock %}
+</header>
+{% endblock %}
+<main class="pfb-main">
+  {% if messages %}
+  <div class="pfb-messages">
+    {% for message in messages %}<div class="pfb-msg pfb-msg-{{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'pdf_flipbook/ui.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

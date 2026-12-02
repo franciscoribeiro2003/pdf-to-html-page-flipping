@@ -1,0 +1,57 @@
+{% extends "pdf_flipbook/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ fb.title }} · {% translate "Flipbooks" %}{% endblock %}
+
+{% block content %}
+<nav class="pfb-crumbs"><a href="{% url 'pdf_flipbook:list' %}">← {% translate "All flipbooks" %}</a></nav>
+
+<section class="pfb-card" id="statusCard" data-status-url="{% url 'pdf_flipbook:status' fb.pk %}" data-running="{{ status.running|yesno:'1,0' }}">
+  <div class="pfb-detail-head">
+    <div>
+      <h1>{{ fb.title }}</h1>
+      <div class="pfb-item-meta">
+        <span class="pfb-pill pfb-pill-{% if fb.is_stale %}failed{% else %}{{ fb.status }}{% endif %}" data-role="pill">{% if fb.is_stale %}{% translate "Stopped" %}{% else %}{{ fb.get_status_display }}{% endif %}</span>
+        <span data-role="pages">{% if fb.page_count %}{% blocktranslate count n=fb.page_count %}{{ n }} page{% plural %}{{ n }} pages{% endblocktranslate %}{% endif %}</span>
+        <span>{% translate "Created" %} {{ fb.created_at|date:"SHORT_DATETIME_FORMAT" }}{% if fb.created_by %} · {{ fb.created_by }}{% endif %}</span>
+      </div>
+    </div>
+    <div class="pfb-actions" data-role="done-actions"{% if not fb.viewer_url %} hidden{% endif %}>
+      <a class="pfb-btn pfb-btn-primary" data-role="open" href="{{ fb.viewer_url }}" target="_blank" rel="noopener">{% translate "Open flipbook" %}</a>
+      <a class="pfb-btn" data-role="zip" href="{{ status.zip_url }}"{% if not status.zip_url %} hidden{% endif %}>{% translate "Download ZIP" %}</a>
+      <button type="button" class="pfb-btn" data-role="copy" data-done="{% translate 'Copied ✓' %}">{% translate "Copy link" %}</button>
+    </div>
+  </div>
+
+  <div class="pfb-progress pfb-progress-lg" data-role="progress"{% if not status.running %} hidden{% endif %}>
+    <div class="pfb-progress-bar"><span style="width:{{ fb.progress }}%"></span></div>
+    <span class="pfb-progress-text">{% translate "Converting pages…" %} <b>{{ fb.progress }}%</b></span>
+  </div>
+
+  <div class="pfb-error" data-role="error"{% if fb.status != "failed" and not fb.is_stale %} hidden{% endif %}>
+    {% if fb.is_stale %}{% translate "The conversion stopped responding (the server may have restarted). Convert again." %}{% else %}{{ fb.error }}{% endif %}
+  </div>
+</section>
+
+<section class="pfb-card pfb-preview" data-role="preview"{% if not fb.viewer_url %} hidden{% endif %}>
+  <iframe title="{% translate 'Preview' %}" data-src="{{ fb.viewer_url }}" {% if fb.viewer_url %}src="{{ fb.viewer_url }}"{% endif %} allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+</section>
+
+<section class="pfb-card pfb-meta">
+  <dl>
+    <dt>{% translate "Original PDF" %}</dt>
+    <dd>{% if fb.pdf %}<a href="{{ fb.pdf.url }}" target="_blank" rel="noopener">{{ fb.pdf.name }}</a>{% endif %}</dd>
+    <dt>{% translate "Public address" %}</dt>
+    <dd><code data-role="url">{% if fb.viewer_url %}{{ request.scheme }}://{{ request.get_host }}{{ fb.viewer_url }}{% else %}—{% endif %}</code></dd>
+    {% if fb.converted_at %}<dt>{% translate "Converted" %}</dt><dd>{{ fb.converted_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
+  </dl>
+  <div class="pfb-actions">
+    <form method="post" action="{% url 'pdf_flipbook:reconvert' fb.pk %}">{% csrf_token %}
+      <button class="pfb-btn" type="submit" data-role="reconvert"{% if status.running %} disabled{% endif %}>{% translate "Convert again" %}</button>
+    </form>
+    <form method="post" action="{% url 'pdf_flipbook:delete' fb.pk %}" data-confirm="{% translate 'Delete this flipbook and all its files? This cannot be undone.' %}">{% csrf_token %}
+      <button class="pfb-btn pfb-btn-danger" type="submit">{% translate "Delete" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

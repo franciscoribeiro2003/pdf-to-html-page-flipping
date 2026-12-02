@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:image" content="docs/t-001.jpg">
+<meta name="twitter:image:src" content="docs/t-001.jpg">
+<meta name="generator" content="django-pdf-flipbook">
+<link rel="stylesheet" href="assets/viewer.css">
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="toolbar">
+      <button class="tb" id="listBtn" data-tt="thumbs" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></svg></button>
+      <a class="tb" id="dlBtn" download data-tt="download"{{DOWNLOAD_HIDDEN}}><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></a>
+      <button class="tb" id="shareBtn" data-tt="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <input type="range" id="zoomRange" min="1" max="3" step="0.1" value="1" aria-label="Zoom">
+      <button class="tb hide-sm" id="fsBtn" data-tt="fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <span class="gap"></span>
+      <button class="tb" id="prevBtn" data-tt="prev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <input class="box" id="pageBox" inputmode="numeric" data-tt="page" value="1">
+      <span id="pageTotal"></span>
+      <button class="tb" id="nextBtn" data-tt="next"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <span class="gap"></span>
+      <div class="search"{{SEARCH_HIDDEN}}>
+        <input class="box" id="searchBox" type="search" data-tt="search" enterkeyhint="search">
+        <button class="tb" id="searchBtn" data-tt="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="stage"><div id="bookWrap"></div></div>
+    <button class="side-btn" id="prevSide" data-tt="prev"><svg viewBox="0 0 16 28"><path d="M16 0L0 14l16 14z"/></svg></button>
+    <button class="side-btn" id="nextSide" data-tt="next"><svg viewBox="0 0 16 28"><path d="M0 0l16 14L0 28z"/></svg></button>
+    <div id="nav">
+      <button class="na" id="navUp" data-tt="up"><svg viewBox="0 0 10 10"><path d="M2 7l3-3 3 3"/></svg></button>
+      <button class="na" id="navLeft" data-tt="left"><svg viewBox="0 0 10 10"><path d="M7 2L4 5l3 3"/></svg></button>
+      <div id="navMap"><div id="navView"></div></div>
+      <button class="na" id="navRight" data-tt="right"><svg viewBox="0 0 10 10"><path d="M3 2l3 3-3 3"/></svg></button>
+      <button class="na" id="navDown" data-tt="down"><svg viewBox="0 0 10 10"><path d="M2 3l3 3 3-3"/></svg></button>
+    </div>
+  </div>
+
+  <div id="strip">
+    <button class="arrow" id="stripPrev" data-tt="thumbsPrev"><svg viewBox="0 0 16 28"><path d="M16 0L0 14l16 14z"/></svg></button>
+    <div id="thumbs"></div>
+    <button class="arrow" id="stripNext" data-tt="thumbsNext"><svg viewBox="0 0 16 28"><path d="M0 0l16 14L0 28z"/></svg></button>
+  </div>
+</div>
+
+<div id="shareBg" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div id="share">
+    <button id="shareClose" data-tt="close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <header><svg viewBox="0 0 24 24"><circle cx="19" cy="5" r="3.2"/><circle cx="5" cy="12" r="3.2"/><circle cx="19" cy="19" r="3.2"/><path d="M7 11l10-5.5v1.8L7.6 12.6zM7 13l10 5.5v-1.8L7.6 11.4z"/></svg><span id="shareTitle" data-t="share"></span></header>
+    <div class="body">
+      <h3 data-t="copyHeading"></h3>
+      <div class="row">
+        <input id="shareUrl" readonly data-tt="copyHeading">
+        <button id="copyBtn" data-t="copy"></button>
+      </div>
+      <label><input type="checkbox" id="shareAtPage"> <span data-t="startHere"></span></label>
+      <h3 data-t="socialHeading"></h3>
+      <p data-t="socialText"></p>
+      <div class="social">
+        <a data-net="linkedin" target="_blank" rel="noopener">LinkedIn</a>
+        <a data-net="facebook" target="_blank" rel="noopener">Facebook</a>
+        <a data-net="x" target="_blank" rel="noopener">X</a>
+        <a data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        <a data-net="email">Email</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<noscript><p style="color:#fff;text-align:center">JavaScript is required to view this publication.</p></noscript>
+
+<script>window.FLIPBOOK = {{CONFIG}};</script>
+<script src="assets/page-flip.browser.js"></script>
+<script src="assets/viewer.js"></script>
+</body>
+</html>
